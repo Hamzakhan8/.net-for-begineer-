@@ -1,0 +1,47 @@
+@model List<TaskItem>
+@{
+    ViewData["Title"] = "Task List";
+}
+
+<h1>My Tasks</h1>
+
+@if (Model != null && Model.Any())
+{
+    <div class="task-list">
+        @foreach (var task in Model)
+        {
+            <div class="task-item @(task.IsCompleted ? "completed" : "")">
+                <div class="task-content">
+                    <h3>@task.Title</h3>
+                    <p>@task.Description</p>
+                    <small>Created: @task.CreatedDate.ToString("MM/dd/yyyy")</small>
+                </div>
+                <div class="task-actions">
+                    <form asp-action="ToggleComplete" method="post" style="display: inline;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <button type="submit" class="btn btn-toggle">
+                            @(task.IsCompleted ? "Mark Incomplete" : "Mark Complete")
+                        </button>
+                    </form>
+                    <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-edit">Edit</a>
+                    <form asp-action="Delete" method="post" style="display: inline;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <button type="submit" class="btn btn-delete" onclick="return confirm('Are you sure you want to delete this task?');">Delete</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <p>No tasks found. <a asp-action="Create">Create your first task</a>!</p>
+    </div>
+}
+
+<div class="action-buttons">
+    <a asp-action="Create" class="btn btn-primary">Add New Task</a>
+</div>
